@@ -18,29 +18,9 @@ def _s3_client(settings=None):
     ), endpoint
 
 
-def audio_key(draft_id: str) -> str:
-    """Return the object key for a draft's audio file."""
-    return f"audio/{draft_id}.webm"
-
-
 def pending_audio_key(user_id: str, official_id: str) -> str:
     """Return a provisional object key keyed by (user_id, official_id)."""
     return f"audio/pending/{user_id}/{official_id}.webm"
-
-
-def upload_audio(draft_id: str, data: bytes) -> str:
-    """Upload audio bytes and return the public URL."""
-    settings = get_settings()
-    client, endpoint = _s3_client(settings)
-    key = audio_key(draft_id)
-    client.put_object(
-        Bucket=settings.spaces_bucket,
-        Key=key,
-        Body=data,
-        ACL="public-read",
-        ContentType="audio/webm",
-    )
-    return f"{endpoint}/{settings.spaces_bucket}/{key}"
 
 
 def upload_pending_audio(user_id: str, official_id: str, data: bytes) -> str:

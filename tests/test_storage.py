@@ -1,10 +1,6 @@
 """Tests for storage service pure functions."""
-from app.services.storage import audio_key
+from app.services.storage import pending_audio_key
 
 
-def test_audio_key():
-    assert audio_key("abc") == "audio/abc.webm"
-
-
-def test_audio_key_with_uuid():
-    assert audio_key("550e8400-e29b-41d4-a716-446655440000") == "audio/550e8400-e29b-41d4-a716-446655440000.webm"
+def test_pending_audio_key():
+    assert pending_audio_key("user1", "official1") == "audio/pending/user1/official1.webm"

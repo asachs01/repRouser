@@ -415,6 +415,48 @@ async def test_post_compose_rejects_foreign_official(compose_client, db_session)
 
 
 @pytest.mark.asyncio
+async def test_send_turnstile_failure_rerenders(compose_client, db_session, monkeypatch):
+    """POST /send with a failing Turnstile check re-renders drafts.html with an error
+    and creates no Message row."""
+    import app.routers.compose as compose_module
+
+    async def _always_fail(token: str, secret: str) -> bool:
+        return False
+
+    monkeypatch.setattr(compose_module, "verify_turnstile", _always_fail)
+
+    user = await _make_confirmed_user(db_session, "turnstilefail@example.com")
+    await _make_address_with_district(db_session, user.id)
+    senator = await _make_official(
+        db_session, level="us_senate", state="NJ", full_name="Sen. Turnstile", district_code=None
+    )
+
+    _login(compose_client, "turnstilefail@example.com", "password123")
+
+    resp = compose_client.post(
+        "/send",
+        data={
+            "subject": "Test Subject",
+            "issue": "Test issue",
+            "official_ids": [str(senator.id)],
+            f"body_{senator.id}": "Dear Senator, test.",
+            f"generated_{senator.id}": "Generated test.",
+            "cf-turnstile-response": "bad-token",
+        },
+    )
+
+    # Should re-render drafts page with error, not redirect
+    assert resp.status_code == 200
+    assert "bot" in resp.text.lower() or "verification" in resp.text.lower() or "failed" in resp.text.lower()
+
+    # No Message row should have been created
+    messages = (
+        await db_session.execute(select(Message).where(Message.user_id == user.id))
+    ).scalars().all()
+    assert len(messages) == 0
+
+
+@pytest.mark.asyncio
 async def test_post_send_rejects_foreign_official(compose_client, db_session):
     """POST /send with only a foreign official id creates no MessageDraft for them.
 

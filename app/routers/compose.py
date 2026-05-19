@@ -9,12 +9,14 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.claude import Drafter
+from app.config import get_settings
 from app.db import get_session
 from app.deps import confirmed_user, get_audio_uploader, get_drafter, get_pool
 from app.models import Address, Message, User
 from app.services.drafting import generate_drafts
 from app.services.messages import DraftSpec, SendCapExceeded, create_message
 from app.services.officials import officials_for_user
+from app.services.turnstile import verify_turnstile
 from app.templates import templates
 
 router = APIRouter()
@@ -115,6 +117,7 @@ async def compose_submit(
             "drafts": drafts,
             "subject": subject,
             "issue": issue,
+            "turnstile_site_key": get_settings().turnstile_site_key,
         },
     )
 
@@ -145,11 +148,13 @@ async def send_message(
     subject: str = Form(...),
     issue: str = Form(...),
     official_ids: list[str] = Form(default=[]),
+    cf_turnstile_response: str = Form("", alias="cf-turnstile-response"),
     user: User = Depends(confirmed_user),
     session: AsyncSession = Depends(get_session),
     pool=Depends(get_pool),
 ):
     """Build DraftSpecs from form data, create the message, redirect to detail page."""
+    settings = get_settings()
     all_officials = await officials_for_user(session, user.id)
     selected = _select_officials(all_officials, official_ids)
 
@@ -175,6 +180,22 @@ async def send_message(
     if not draft_specs:
         return _redirect("/compose")
 
+    # Verify Turnstile before creating the message
+    if not await verify_turnstile(cf_turnstile_response, settings.turnstile_secret):
+        drafts = {str(spec.official_id): spec.final_body for spec in draft_specs}
+        return templates.TemplateResponse(
+            request,
+            "drafts.html",
+            {
+                "officials": selected,
+                "drafts": drafts,
+                "subject": subject,
+                "issue": issue,
+                "error": "Bot verification failed. Please try again.",
+                "turnstile_site_key": settings.turnstile_site_key,
+            },
+        )
+
     try:
         message = await create_message(
             session=session,
@@ -195,6 +216,7 @@ async def send_message(
                 "subject": subject,
                 "issue": issue,
                 "error": "You have reached your daily send limit. Please try again tomorrow.",
+                "turnstile_site_key": settings.turnstile_site_key,
             },
         )
 
