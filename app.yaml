@@ -49,7 +49,7 @@ services:
         type: SECRET
         scope: RUN_TIME
       - key: POSTMARK_FROM_EMAIL
-        value: "no-reply@reprouser.app"
+        value: "no-reply@reprouser.org"
         scope: RUN_TIME
       - key: TWILIO_ACCOUNT_SID
         value: ""
@@ -97,6 +97,7 @@ services:
         value: "false"
         scope: RUN_TIME
 
+workers:
   - name: worker
     github:
       repo: your-org/reprouser        # replace with your repo
@@ -129,7 +130,7 @@ services:
         type: SECRET
         scope: RUN_TIME
       - key: POSTMARK_FROM_EMAIL
-        value: "no-reply@reprouser.app"
+        value: "no-reply@reprouser.org"
         scope: RUN_TIME
       - key: TWILIO_ACCOUNT_SID
         value: ""

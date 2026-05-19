@@ -22,7 +22,10 @@ async def postmark_webhook(
     request: Request,
     session: AsyncSession = Depends(get_session),
 ):
-    payload = await request.json()
+    try:
+        payload = await request.json()
+    except Exception:
+        return {"ok": True}
 
     record_type = payload.get("RecordType", "")
     message_id = payload.get("MessageID", "")

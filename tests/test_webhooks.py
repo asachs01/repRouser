@@ -110,6 +110,18 @@ async def test_postmark_bounce_marks_failed(client, db_session):
 
 
 @pytest.mark.asyncio
+async def test_postmark_malformed_body_is_noop(client, db_session):
+    """A non-JSON body returns 200 and is a no-op (Postmark must not retry)."""
+    resp = client.post(
+        "/webhooks/postmark",
+        content="garbage not json",
+        headers={"content-type": "text/plain"},
+    )
+    assert resp.status_code == 200
+    assert resp.json() == {"ok": True}
+
+
+@pytest.mark.asyncio
 async def test_postmark_unknown_message_id_is_noop(client, db_session):
     """An unknown MessageID returns 200 and leaves the seeded attempt unchanged."""
     attempt = await _seed_attempt(db_session, "pm-123")
