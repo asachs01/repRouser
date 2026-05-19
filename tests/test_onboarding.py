@@ -144,6 +144,10 @@ async def test_post_address_replaces_existing(onboarding_client, db_session):
     ).scalars().all()
     assert len(districts) == 3
 
+    # No district rows orphaned from the replaced address.
+    all_districts = (await db_session.execute(select(UserDistrict))).scalars().all()
+    assert len(all_districts) == 3
+
 
 @pytest.mark.asyncio
 async def test_post_address_ambiguous(db_session, fake_geocoder):
