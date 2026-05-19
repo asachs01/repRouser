@@ -34,22 +34,12 @@ async def current_user(
 
 
 async def confirmed_user(
-    request: Request,
-    session: AsyncSession = Depends(get_session),
+    user: User = Depends(current_user),
 ) -> User:
-    """Return the authenticated, email-confirmed user.
+    """Return the authenticated user, additionally requiring email confirmation.
 
-    Redirects to /login if not authenticated, or to /?notice=confirm-required
-    if the user exists but has not confirmed their email.
+    Redirects to /?notice=confirm-required when the account is unconfirmed.
     """
-    user_id = request.session.get("user_id")
-    if not user_id:
-        raise HTTPException(status_code=303, headers={"Location": "/login"})
-
-    result = await session.execute(select(User).where(User.id == uuid.UUID(user_id)))
-    user = result.scalar_one_or_none()
-    if user is None:
-        raise HTTPException(status_code=303, headers={"Location": "/login"})
     if user.email_confirmed_at is None:
         raise HTTPException(
             status_code=303,

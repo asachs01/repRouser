@@ -1,7 +1,7 @@
 """Compose router: issue entry, draft review, voice recording, and send."""
 
 import uuid
-from typing import Annotated, Callable
+from typing import Callable
 
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -26,6 +26,12 @@ def _redirect(location: str) -> RedirectResponse:
 
 def _address_string(address: Address) -> str:
     return f"{address.street}, {address.city}, {address.state} {address.zip}"
+
+
+def _select_officials(all_officials, official_ids: list[str]):
+    """Return officials from all_officials whose ids appear in official_ids."""
+    wanted = set(official_ids)
+    return [o for o in all_officials if str(o.id) in wanted]
 
 
 @router.get("/compose")
@@ -58,10 +64,8 @@ async def compose_submit(
     drafter: Drafter = Depends(get_drafter),
 ):
     """Handle compose form: validate officials, generate drafts, render draft review."""
-    # Load user's officials and filter to the selected (validated) subset
     all_officials = await officials_for_user(session, user.id)
-    all_ids = {str(o.id) for o in all_officials}
-    selected = [o for o in all_officials if str(o.id) in official_ids and str(o.id) in all_ids]
+    selected = _select_officials(all_officials, official_ids)
 
     if not selected:
         return templates.TemplateResponse(
@@ -77,7 +81,6 @@ async def compose_submit(
             status_code=422,
         )
 
-    # Load user's address; redirect to /address if none
     addr_result = await session.execute(
         select(Address)
         .where(Address.user_id == user.id)
@@ -88,7 +91,6 @@ async def compose_submit(
     if address is None:
         return _redirect("/address")
 
-    # Build a transient (unsaved) Message for generate_drafts
     transient_message = Message(
         user_id=user.id,
         subject=subject,
@@ -124,10 +126,8 @@ async def upload_audio(
     audio_uploader: Callable = Depends(get_audio_uploader),
 ):
     """Accept a multipart audio upload for an official and return the storage URL."""
-    # Validate official belongs to this user
     officials = await officials_for_user(session, user.id)
-    valid_ids = {str(o.id) for o in officials}
-    if official_id not in valid_ids:
+    if official_id not in {str(o.id) for o in officials}:
         return JSONResponse({"error": "Official not found"}, status_code=404)
 
     data = await audio.read()
@@ -146,12 +146,9 @@ async def send_message(
     pool=Depends(get_pool),
 ):
     """Build DraftSpecs from form data, create the message, redirect to detail page."""
-    # Load validated officials
     all_officials = await officials_for_user(session, user.id)
-    all_ids = {str(o.id) for o in all_officials}
-    selected = [o for o in all_officials if str(o.id) in official_ids and str(o.id) in all_ids]
+    selected = _select_officials(all_officials, official_ids)
 
-    # Parse per-official fields from the raw form data
     form = await request.form()
 
     draft_specs: list[DraftSpec] = []
@@ -161,11 +158,10 @@ async def send_message(
         generated_body = form.get(f"generated_{oid}", "") or final_body
         audio_url = form.get(f"audio_url_{oid}", "") or None
 
-        channel = "voicemail" if audio_url else "email"
         draft_specs.append(
             DraftSpec(
                 official_id=uuid.UUID(oid),
-                channel=channel,
+                channel="voicemail" if audio_url else "email",
                 generated_body=str(generated_body),
                 final_body=str(final_body),
                 audio_key=audio_url,
@@ -174,15 +170,6 @@ async def send_message(
 
     if not draft_specs:
         return _redirect("/compose")
-
-    # Reload officials and address for a potential re-render on cap exceeded
-    addr_result = await session.execute(
-        select(Address)
-        .where(Address.user_id == user.id)
-        .order_by(Address.geocoded_at.desc())
-        .limit(1)
-    )
-    address = addr_result.scalar_one_or_none()
 
     try:
         message = await create_message(
@@ -194,7 +181,6 @@ async def send_message(
             drafts=draft_specs,
         )
     except SendCapExceeded:
-        # Re-render drafts page with cap error
         drafts = {str(spec.official_id): spec.final_body for spec in draft_specs}
         return templates.TemplateResponse(
             request,
@@ -206,7 +192,6 @@ async def send_message(
                 "issue": issue,
                 "error": "You have reached your daily send limit. Please try again tomorrow.",
             },
-            status_code=200,
         )
 
     return _redirect(f"/messages/{message.id}")

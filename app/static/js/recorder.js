@@ -1,11 +1,5 @@
 /**
  * recorder.js — Vanilla MediaRecorder-based audio capture for repRouser.
- *
- * For each .voicemail-block[data-official-id] on the page, wires up:
- *  - Record button: starts getUserMedia + MediaRecorder
- *  - Stop button: stops recording, shows playback + "Use this recording" button
- *  - Use this recording: POSTs blob to /audio/{officialId}, stashes returned URL
- *    in the hidden input audio_url_{officialId}
  */
 
 (function () {
@@ -59,12 +53,13 @@
           });
 
           mediaRecorder.addEventListener("stop", function () {
+            if (playbackAudio.src) {
+              URL.revokeObjectURL(playbackAudio.src);
+            }
             recordedBlob = new Blob(chunks, { type: "audio/webm" });
-            var url = URL.createObjectURL(recordedBlob);
-            playbackAudio.src = url;
+            playbackAudio.src = URL.createObjectURL(recordedBlob);
             playbackArea.style.display = "block";
             uploadStatus.textContent = "";
-            // Stop all tracks
             stream.getTracks().forEach(function (t) { t.stop(); });
           });
 
