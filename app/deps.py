@@ -39,7 +39,7 @@ async def optional_user(
     try:
         result = await session.execute(select(User).where(User.id == uuid.UUID(user_id)))
         return result.scalar_one_or_none()
-    except (ValueError, Exception):
+    except ValueError:
         return None
 
 
