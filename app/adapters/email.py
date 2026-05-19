@@ -1,6 +1,10 @@
 from typing import Protocol
 from dataclasses import dataclass
 
+import httpx
+
+from app.config import get_settings
+
 
 @dataclass
 class EmailResult:
@@ -23,7 +27,47 @@ class FakeEmailSender:
 
 
 class PostmarkEmailSender:
-    """Real implementation — filled in by Task 11."""
+    """Real Postmark implementation."""
+
+    def __init__(self):
+        settings = get_settings()
+        self._token = settings.postmark_token
+        self._from_email = settings.postmark_from_email
+
+    def _build_payload(self, to: str, reply_to: str, subject: str, body: str) -> dict:
+        return {
+            "From": self._from_email,
+            "To": to,
+            "ReplyTo": reply_to,
+            "Subject": subject,
+            "TextBody": body,
+            "MessageStream": "outbound",
+        }
+
+    def _parse_response(self, status_code: int, data: dict) -> EmailResult:
+        if status_code == 200 and data.get("ErrorCode") == 0:
+            return EmailResult(
+                accepted=True,
+                provider_message_id=data.get("MessageID"),
+                error=None,
+            )
+        return EmailResult(
+            accepted=False,
+            provider_message_id=None,
+            error=data.get("Message", "unknown error"),
+        )
 
     async def send(self, to: str, reply_to: str, subject: str, body: str) -> EmailResult:
-        raise NotImplementedError
+        payload = self._build_payload(to, reply_to, subject, body)
+        headers = {
+            "X-Postmark-Server-Token": self._token,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient() as client:
+            resp = await client.post(
+                "https://api.postmarkapp.com/email",
+                json=payload,
+                headers=headers,
+            )
+        return self._parse_response(resp.status_code, resp.json())
