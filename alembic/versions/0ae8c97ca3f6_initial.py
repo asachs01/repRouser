@@ -74,7 +74,7 @@ def upgrade() -> None:
     sa.Column('official_id', sa.Uuid(), nullable=False),
     sa.Column('channel', sa.String(length=20), nullable=False),
     sa.Column('generated_body', sa.Text(), nullable=False),
-    sa.Column('final_body', sa.Text(), nullable=False),
+    sa.Column('final_body', sa.Text(), nullable=True),
     sa.Column('audio_file_path', sa.String(length=500), nullable=True),
     sa.ForeignKeyConstraint(['message_id'], ['messages.id'], ),
     sa.ForeignKeyConstraint(['official_id'], ['officials.id'], ),

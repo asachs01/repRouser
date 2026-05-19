@@ -14,12 +14,12 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    email: Mapped[str] = mapped_column(String(320), unique=True, index=True, nullable=False)
-    password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
-    full_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    email: Mapped[str] = mapped_column(String(320), unique=True, index=True)
+    password_hash: Mapped[str] = mapped_column(String(255))
+    full_name: Mapped[str] = mapped_column(String(200))
+    email_confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True), server_default=func.now()
     )
 
     addresses: Mapped[list["Address"]] = relationship("Address", back_populates="user")
@@ -30,15 +30,15 @@ class Address(Base):
     __tablename__ = "addresses"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
-    street: Mapped[str] = mapped_column(String(300), nullable=False)
-    city: Mapped[str] = mapped_column(String(120), nullable=False)
-    state: Mapped[str] = mapped_column(String(2), nullable=False)
-    zip: Mapped[str] = mapped_column(String(10), nullable=False)
-    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
-    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    street: Mapped[str] = mapped_column(String(300))
+    city: Mapped[str] = mapped_column(String(120))
+    state: Mapped[str] = mapped_column(String(2))
+    zip: Mapped[str] = mapped_column(String(10))
+    lat: Mapped[float | None] = mapped_column(Float)
+    lng: Mapped[float | None] = mapped_column(Float)
     geocoded_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True), server_default=func.now()
     )
 
     user: Mapped["User"] = relationship("User", back_populates="addresses")
@@ -49,9 +49,9 @@ class UserDistrict(Base):
     __tablename__ = "user_districts"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    address_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("addresses.id"), nullable=False)
-    level: Mapped[str] = mapped_column(String(40), nullable=False)
-    district_code: Mapped[str] = mapped_column(String(40), nullable=False)
+    address_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("addresses.id"))
+    level: Mapped[str] = mapped_column(String(40))
+    district_code: Mapped[str] = mapped_column(String(40))
 
     address: Mapped["Address"] = relationship("Address", back_populates="districts")
 
@@ -60,17 +60,17 @@ class Official(Base):
     __tablename__ = "officials"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    level: Mapped[str] = mapped_column(String(40), nullable=False)
-    state: Mapped[str] = mapped_column(String(2), nullable=False)
-    district_code: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    full_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    party: Mapped[str | None] = mapped_column(String(60), nullable=True)
-    email: Mapped[str | None] = mapped_column(String(320), nullable=True)
-    webform_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
-    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    dataset_source: Mapped[str] = mapped_column(String(60), nullable=False)
-    synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    level: Mapped[str] = mapped_column(String(40))
+    state: Mapped[str] = mapped_column(String(2))
+    district_code: Mapped[str | None] = mapped_column(String(40))
+    full_name: Mapped[str] = mapped_column(String(200))
+    party: Mapped[str | None] = mapped_column(String(60))
+    email: Mapped[str | None] = mapped_column(String(320))
+    webform_url: Mapped[str | None] = mapped_column(String(500))
+    phone: Mapped[str | None] = mapped_column(String(40))
+    dataset_source: Mapped[str] = mapped_column(String(60))
+    synced_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
 
     drafts: Mapped[list["MessageDraft"]] = relationship("MessageDraft", back_populates="official")
 
@@ -79,11 +79,11 @@ class Message(Base):
     __tablename__ = "messages"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"), nullable=False)
-    subject: Mapped[str] = mapped_column(String(300), nullable=False)
-    body_user_input: Mapped[str] = mapped_column(Text, nullable=False)
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id"))
+    subject: Mapped[str] = mapped_column(String(300))
+    body_user_input: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True), server_default=func.now()
     )
 
     user: Mapped["User"] = relationship("User", back_populates="messages")
@@ -94,12 +94,12 @@ class MessageDraft(Base):
     __tablename__ = "message_drafts"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    message_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("messages.id"), nullable=False)
-    official_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("officials.id"), nullable=False)
-    channel: Mapped[str] = mapped_column(String(20), nullable=False)
-    generated_body: Mapped[str] = mapped_column(Text, nullable=False)
-    final_body: Mapped[str] = mapped_column(Text, nullable=False)
-    audio_file_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    message_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("messages.id"))
+    official_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("officials.id"))
+    channel: Mapped[str] = mapped_column(String(20))
+    generated_body: Mapped[str] = mapped_column(Text)
+    final_body: Mapped[str | None] = mapped_column(Text)
+    audio_file_path: Mapped[str | None] = mapped_column(String(500))
 
     message: Mapped["Message"] = relationship("Message", back_populates="drafts")
     official: Mapped["Official"] = relationship("Official", back_populates="drafts")
@@ -112,14 +112,14 @@ class DeliveryAttempt(Base):
     __tablename__ = "delivery_attempts"
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
-    draft_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("message_drafts.id"), nullable=False)
-    status: Mapped[str] = mapped_column(String(30), nullable=False)
-    provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    provider_message_id: Mapped[str | None] = mapped_column(String(200), nullable=True)
-    error: Mapped[str | None] = mapped_column(String(1000), nullable=True)
+    draft_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("message_drafts.id"))
+    status: Mapped[str] = mapped_column(String(30))
+    provider: Mapped[str | None] = mapped_column(String(40))
+    provider_message_id: Mapped[str | None] = mapped_column(String(200))
+    error: Mapped[str | None] = mapped_column(String(1000))
     attempted_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True), server_default=func.now()
     )
-    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     draft: Mapped["MessageDraft"] = relationship("MessageDraft", back_populates="attempts")

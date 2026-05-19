@@ -20,7 +20,7 @@ _TEST_DATABASE_URL = "sqlite+aiosqlite://"
 @pytest_asyncio.fixture
 async def db_session() -> AsyncIterator[AsyncSession]:
     """In-memory SQLite async session, function-scoped."""
-    engine = create_async_engine(_TEST_DATABASE_URL, connect_args={"check_same_thread": False})
+    engine = create_async_engine(_TEST_DATABASE_URL)
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
 
@@ -36,15 +36,12 @@ async def db_session() -> AsyncIterator[AsyncSession]:
 @pytest_asyncio.fixture
 async def user_factory(db_session: AsyncSession):
     """Factory fixture that creates and commits a User with unique email."""
-    call_count = 0
 
     async def _make(
         email: str | None = None,
         password_hash: str = "hashed",
         full_name: str = "Test User",
     ) -> User:
-        nonlocal call_count
-        call_count += 1
         resolved_email = email or f"user-{uuid.uuid4().hex[:8]}@example.com"
         user = User(email=resolved_email, password_hash=password_hash, full_name=full_name)
         db_session.add(user)
