@@ -4,6 +4,7 @@ Messages orchestration service.
 Handles daily-cap enforcement, message + draft persistence, and job enqueueing.
 """
 
+import uuid
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
@@ -20,7 +21,7 @@ class SendCapExceeded(Exception):
 
 @dataclass
 class DraftSpec:
-    official_id: object        # UUID
+    official_id: uuid.UUID
     channel: str               # "email" or "voicemail"
     generated_body: str
     final_body: str
@@ -30,7 +31,7 @@ class DraftSpec:
 async def create_message(
     session: AsyncSession,
     pool,
-    user_id,
+    user_id: uuid.UUID,
     subject: str,
     body_input: str,
     drafts: list[DraftSpec],
@@ -73,7 +74,10 @@ async def create_message(
     # 4. Commit everything
     await session.commit()
 
-    # 5. Enqueue one delivery job per draft (after commit so drafts are persisted)
+    # 5. Enqueue one delivery job per draft (after commit so drafts are persisted).
+    # Delivery is at-least-once: if an enqueue call fails mid-loop, the message and
+    # drafts are already durable but later drafts get no job. Such drafts surface as
+    # "queued" forever in delivery_status until re-enqueued.
     for draft in created_drafts:
         if draft.channel == "voicemail":
             await pool.enqueue_job("deliver_voicemail_job", draft.id)
