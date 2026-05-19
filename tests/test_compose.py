@@ -365,3 +365,95 @@ async def test_post_send_over_cap(compose_client, db_session):
     # Should re-render drafts page with error (not redirect)
     assert resp.status_code == 200
     assert "daily" in resp.text.lower() or "limit" in resp.text.lower() or "cap" in resp.text.lower()
+
+
+@pytest.mark.asyncio
+async def test_post_compose_rejects_foreign_official(compose_client, db_session):
+    """POST /compose with a foreign official id produces no draft for that official.
+
+    _select_officials filters to only officials returned by officials_for_user (the
+    user's own officials). A foreign official id is silently dropped, leaving an
+    empty selection, which causes the route to re-render with a 422 error rather than
+    generating any draft.
+    """
+    # Set up a real user with an address/district and at least one own official
+    user = await _make_confirmed_user(db_session, "authtest@example.com")
+    await _make_address_with_district(db_session, user.id)
+    await _make_official(
+        db_session,
+        level="us_senate",
+        state="NJ",
+        district_code=None,
+        full_name="Sen. Own Official",
+    )
+
+    # Insert a foreign official that does NOT belong to the user's districts
+    foreign = await _make_official(
+        db_session,
+        level="us_senate",
+        state="CA",  # different state — will never appear in this user's NJ districts
+        district_code=None,
+        full_name="Sen. Foreign Cal",
+        email="foreign@ca.gov.example.com",
+    )
+
+    _login(compose_client, "authtest@example.com", "password123")
+
+    resp = compose_client.post(
+        "/compose",
+        data={
+            "subject": "Security Test",
+            "issue": "Trying to message someone else's official",
+            "official_ids": [str(foreign.id)],
+        },
+    )
+
+    # The foreign official is stripped by _select_officials → empty selection → 422
+    assert resp.status_code == 422
+    # The foreign official's name must NOT appear in any generated draft
+    assert "Sen. Foreign Cal" not in resp.text
+
+
+@pytest.mark.asyncio
+async def test_post_send_rejects_foreign_official(compose_client, db_session):
+    """POST /send with only a foreign official id creates no MessageDraft for them.
+
+    _select_officials strips unowned ids → empty draft_specs → redirect to /compose
+    with no Message or MessageDraft rows created.
+    """
+    user = await _make_confirmed_user(db_session, "sendauthtest@example.com")
+    await _make_address_with_district(db_session, user.id)
+
+    foreign = await _make_official(
+        db_session,
+        level="us_senate",
+        state="TX",
+        district_code=None,
+        full_name="Sen. Foreign Tex",
+        email="foreign@tx.gov.example.com",
+    )
+
+    _login(compose_client, "sendauthtest@example.com", "password123")
+
+    resp = compose_client.post(
+        "/send",
+        data={
+            "subject": "Security Test",
+            "issue": "Trying to send to a foreign official",
+            "official_ids": [str(foreign.id)],
+            f"body_{foreign.id}": "Dear Senator, please help.",
+            f"generated_{foreign.id}": "Generated body.",
+        },
+    )
+
+    # Empty draft_specs → redirect to /compose, no records created
+    assert resp.status_code == 303
+    assert resp.headers["location"] == "/compose"
+
+    # Verify no MessageDraft was created for the foreign official
+    drafts = (
+        await db_session.execute(
+            select(MessageDraft).where(MessageDraft.official_id == foreign.id)
+        )
+    ).scalars().all()
+    assert len(drafts) == 0

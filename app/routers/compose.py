@@ -19,6 +19,8 @@ from app.templates import templates
 
 router = APIRouter()
 
+MAX_AUDIO_BYTES = 10 * 1024 * 1024  # 10 MB — generous for a ~90s webm voice recording
+
 
 def _redirect(location: str) -> RedirectResponse:
     return RedirectResponse(url=location, status_code=303)
@@ -131,6 +133,8 @@ async def upload_audio(
         return JSONResponse({"error": "Official not found"}, status_code=404)
 
     data = await audio.read()
+    if len(data) > MAX_AUDIO_BYTES:
+        return JSONResponse({"error": "recording too large"}, status_code=413)
     url = audio_uploader(str(user.id), official_id, data)
     return JSONResponse({"url": url})
 
