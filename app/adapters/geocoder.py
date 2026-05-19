@@ -21,7 +21,7 @@ class FakeGeocoder:
     def __init__(self, result: GeocodeResult | None = None):
         self._result = result or GeocodeResult(
             matched=True, lat=40.0, lng=-74.0,
-            districts={"federal_house": "NJ-07", "state_senate": "NJ-21", "state_house": "NJ-21"},
+            districts={"federal_house": "NJ-7", "state_senate": "NJ-21", "state_house": "NJ-31"},
             candidates=[],
         )
 
@@ -49,7 +49,7 @@ class CensusGeocoder:
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.get(_CENSUS_URL, params=params)
             response.raise_for_status()
-        return self._parse(response.json())
+            return self._parse(response.json())
 
     def _parse(self, raw: dict) -> GeocodeResult:
         """Pure parser — testable without network."""
