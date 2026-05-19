@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
@@ -6,7 +8,7 @@ from app.routers import accounts, onboarding, compose, dashboard
 
 app = FastAPI(title="repRouser")
 app.add_middleware(SessionMiddleware, secret_key=get_settings().session_secret)
-app.mount("/static", StaticFiles(directory="app/static"), name="static")
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 
 
 @app.get("/health")
