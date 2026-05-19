@@ -2,8 +2,16 @@
 Pytest fixtures for the repRouser test suite.
 
 The test database is an in-memory SQLite instance (sqlite+aiosqlite://).
-The FastAPI `client` fixture is deferred to Task 5 when app.main exists.
+Env vars are set at the very top of this file — before any app.* import —
+so that get_settings() (lru_cache'd) picks up test values on first call.
 """
+
+import os
+
+# Must be set before any app.* import because app.db calls get_settings() at
+# module load time and get_settings() is lru_cache'd.
+os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite://")
+os.environ.setdefault("SESSION_SECRET", "test-secret-not-for-production")
 
 import uuid
 from collections.abc import AsyncIterator
@@ -11,7 +19,10 @@ from collections.abc import AsyncIterator
 import pytest
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from starlette.testclient import TestClient
 
+from app.db import get_session
+from app.main import app
 from app.models import Base, User
 
 _TEST_DATABASE_URL = "sqlite+aiosqlite://"
@@ -52,4 +63,14 @@ async def user_factory(db_session: AsyncSession):
     return _make
 
 
-# client fixture will be added in Task 5 once app.main exists.
+@pytest.fixture
+def client(db_session: AsyncSession) -> TestClient:
+    """TestClient with the real Postgres session overridden by the test SQLite session."""
+
+    async def _override_get_session():
+        yield db_session
+
+    app.dependency_overrides[get_session] = _override_get_session
+    with TestClient(app) as c:
+        yield c
+    app.dependency_overrides.pop(get_session, None)
