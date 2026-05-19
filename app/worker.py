@@ -83,7 +83,6 @@ async def deliver_email_job(ctx: dict, draft_id) -> None:
 
         official = await session.get(Official, draft.official_id)
         message = await session.get(Message, draft.message_id)
-        user = await session.get(User, message.user_id)
 
         # Idempotency: skip if already delivered
         existing = await session.execute(
@@ -107,6 +106,7 @@ async def deliver_email_job(ctx: dict, draft_id) -> None:
             await session.commit()
             return
 
+        user = await session.get(User, message.user_id)
         body = draft.final_body or draft.generated_body
 
         try:
