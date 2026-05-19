@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.email import EmailSender, FakeEmailSender, PostmarkEmailSender
+from app.adapters.geocoder import CensusGeocoder, FakeGeocoder, Geocoder
 from app.config import get_settings
 from app.db import get_session
 from app.models import User
@@ -49,3 +50,11 @@ def get_email_sender() -> EmailSender:
     if settings.use_fake_adapters:
         return FakeEmailSender()
     return PostmarkEmailSender()
+
+
+def get_geocoder() -> Geocoder:
+    """Return the appropriate Geocoder based on settings."""
+    settings = get_settings()
+    if settings.use_fake_adapters:
+        return FakeGeocoder()
+    return CensusGeocoder()

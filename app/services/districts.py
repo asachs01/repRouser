@@ -1,3 +1,4 @@
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.geocoder import Geocoder, GeocodeResult
@@ -40,3 +41,32 @@ async def resolve_districts(
 
     await session.commit()
     return address
+
+
+async def replace_user_address(
+    session: AsyncSession,
+    user_id,
+    street: str,
+    city: str,
+    state: str,
+    zip_code: str,
+    geocoder: Geocoder,
+) -> Address:
+    """Delete any existing Address (and its UserDistrict rows) for the user, then resolve new ones."""
+    existing_addresses = (
+        await session.execute(select(Address).where(Address.user_id == user_id))
+    ).scalars().all()
+
+    for addr in existing_addresses:
+        existing_districts = (
+            await session.execute(
+                select(UserDistrict).where(UserDistrict.address_id == addr.id)
+            )
+        ).scalars().all()
+        for ud in existing_districts:
+            await session.delete(ud)
+        await session.delete(addr)
+
+    await session.flush()
+
+    return await resolve_districts(session, user_id, street, city, state, zip_code, geocoder)

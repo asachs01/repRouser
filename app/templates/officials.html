@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Your Representatives — repRouser{% endblock %}
+
+{% block content %}
+<h1>Your Elected Representatives</h1>
+<p>Based on your address, here are the officials who represent you.</p>
+
+{% for group in groups %}
+<section>
+  <h2>{{ group.label }}</h2>
+  {% if group.officials %}
+    {% for official in group.officials %}
+    <div style="margin-bottom: 1.25rem; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px;">
+      <strong>{{ official.full_name }}</strong>
+      {% if official.party %}<span> ({{ official.party }})</span>{% endif %}
+
+      <div style="margin-top: 0.5rem; font-size: 0.9rem;">
+        Contact:
+        {% if official.email %}
+          <a href="mailto:{{ official.email }}">Email</a>
+        {% endif %}
+        {% if official.phone %}
+          <a href="tel:{{ official.phone }}">{{ official.phone }}</a>
+        {% endif %}
+        {% if official.webform_url %}
+          <a href="{{ official.webform_url }}" target="_blank" rel="noopener">Web Form</a>
+        {% endif %}
+        {% if not official.email and not official.phone and not official.webform_url %}
+          <span>No contact info available</span>
+        {% endif %}
+      </div>
+
+      <div style="margin-top: 0.5rem;">
+        <a href="/compose?official_id={{ official.id }}">Speak up &rarr;</a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="info">No representative found for this level — data may be temporarily unavailable.</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+<p><a href="/address">Update your address</a></p>
+{% endblock %}
