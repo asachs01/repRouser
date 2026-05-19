@@ -4,14 +4,13 @@ from starlette.middleware.sessions import SessionMiddleware
 from app.config import get_settings
 from app.routers import accounts, onboarding, compose, dashboard
 
-settings = get_settings()
 app = FastAPI(title="repRouser")
-app.add_middleware(SessionMiddleware, secret_key=settings.session_secret)
+app.add_middleware(SessionMiddleware, secret_key=get_settings().session_secret)
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
 
 @app.get("/health")
-async def health():
+def health():
     return {"status": "ok"}
 
 

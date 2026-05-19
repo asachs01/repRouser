@@ -2,15 +2,16 @@
 Pytest fixtures for the repRouser test suite.
 
 The test database is an in-memory SQLite instance (sqlite+aiosqlite://).
-Env vars are set at the very top of this file — before any app.* import —
-so that get_settings() (lru_cache'd) picks up test values on first call.
+Env vars must be set before any app.* import so that get_settings()
+(lru_cache'd) picks up test values on first call.
 """
 
 import os
 
-# Must be set before any app.* import because app.db calls get_settings() at
-# module load time and get_settings() is lru_cache'd.
-os.environ.setdefault("DATABASE_URL", "sqlite+aiosqlite://")
+_TEST_DATABASE_URL = "sqlite+aiosqlite://"
+
+# Set before any app.* import — app.db calls get_settings() at module load.
+os.environ.setdefault("DATABASE_URL", _TEST_DATABASE_URL)
 os.environ.setdefault("SESSION_SECRET", "test-secret-not-for-production")
 
 import uuid
@@ -24,8 +25,6 @@ from starlette.testclient import TestClient
 from app.db import get_session
 from app.main import app
 from app.models import Base, User
-
-_TEST_DATABASE_URL = "sqlite+aiosqlite://"
 
 
 @pytest_asyncio.fixture
