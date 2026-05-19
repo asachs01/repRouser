@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Review Drafts — repRouser{% endblock %}
+
+{% block content %}
+<h1>Review Your Drafts</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/send">
+  {# Carry subject and issue #}
+  <input type="hidden" name="subject" value="{{ subject }}">
+  <input type="hidden" name="issue" value="{{ issue }}">
+
+  {% for official in officials %}
+  {% set oid = official.id | string %}
+  {# Carry selected official id #}
+  <input type="hidden" name="official_ids" value="{{ oid }}">
+
+  <section style="border:1px solid #ccc;padding:1rem;margin-bottom:1.5rem;border-radius:4px;">
+    <h2 style="margin-top:0;">{{ official.full_name }}</h2>
+    <p style="margin:0 0 0.5rem;">
+      {{ official.level | replace('_', ' ') | title }}
+      {% if official.party %} · {{ official.party }}{% endif %}
+    </p>
+
+    {# Generated body hidden input (for generated_body field in DraftSpec) #}
+    <input type="hidden" name="generated_{{ oid }}" value="{{ drafts.get(oid) or '' }}">
+
+    {% if drafts.get(oid) %}
+      <label for="body_{{ oid }}">Edit your draft:</label>
+      <textarea id="body_{{ oid }}" name="body_{{ oid }}" rows="10"
+        style="width:100%;box-sizing:border-box;padding:0.4rem;margin-top:0.25rem;">{{ drafts.get(oid) }}</textarea>
+    {% else %}
+      <p class="error">Draft generation failed for this official. You may write your own message below.</p>
+      <label for="body_{{ oid }}">Your message:</label>
+      <textarea id="body_{{ oid }}" name="body_{{ oid }}" rows="10"
+        style="width:100%;box-sizing:border-box;padding:0.4rem;margin-top:0.25rem;"></textarea>
+    {% endif %}
+
+    {# Voicemail section for phone-capable officials #}
+    {% if official.phone %}
+    <div class="voicemail-block" data-official-id="{{ oid }}" style="margin-top:1rem;padding:0.75rem;background:#f9f9f9;border-radius:4px;">
+      <h3 style="margin:0 0 0.5rem;">Record a Voicemail</h3>
+      <p style="margin:0 0 0.75rem;font-size:0.9em;color:#555;">
+        <strong>Talking points from your draft:</strong><br>
+        {{ drafts.get(oid) or '(no draft generated)' }}
+      </p>
+
+      <div class="recorder-controls">
+        <button type="button" class="record-btn" style="background:#c00;color:#fff;border:none;padding:0.4rem 1rem;border-radius:4px;cursor:pointer;">
+          Record
+        </button>
+        <button type="button" class="stop-btn" style="display:none;padding:0.4rem 1rem;border-radius:4px;cursor:pointer;">
+          Stop
+        </button>
+        <span class="recording-indicator" style="display:none;color:#c00;margin-left:0.5rem;">● Recording…</span>
+      </div>
+
+      <div class="playback-area" style="margin-top:0.75rem;display:none;">
+        <audio class="playback-audio" controls style="width:100%;"></audio>
+        <button type="button" class="use-recording-btn" style="margin-top:0.5rem;padding:0.4rem 1rem;border-radius:4px;cursor:pointer;">
+          Use This Recording
+        </button>
+        <span class="upload-status" style="margin-left:0.5rem;font-size:0.85em;"></span>
+      </div>
+
+      {# Hidden input stashed by recorder.js after successful upload #}
+      <input type="hidden" name="audio_url_{{ oid }}" id="audio_url_{{ oid }}" value="">
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  <button type="submit" style="padding:0.6rem 2rem;font-size:1rem;">Send All</button>
+</form>
+
+<script src="/static/js/recorder.js"></script>
+{% endblock %}
