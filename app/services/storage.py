@@ -12,9 +12,10 @@ def audio_key(draft_id: str) -> str:
 def upload_audio(draft_id: str, data: bytes) -> str:
     """Upload audio bytes and return the public URL."""
     settings = get_settings()
+    endpoint = settings.spaces_endpoint.rstrip("/")
     client = boto3.client(
         "s3",
-        endpoint_url=settings.spaces_endpoint,
+        endpoint_url=endpoint,
         aws_access_key_id=settings.spaces_key,
         aws_secret_access_key=settings.spaces_secret,
         region_name=settings.spaces_region,
@@ -27,4 +28,4 @@ def upload_audio(draft_id: str, data: bytes) -> str:
         ACL="public-read",
         ContentType="audio/webm",
     )
-    return f"{settings.spaces_endpoint}/{settings.spaces_bucket}/{key}"
+    return f"{endpoint}/{settings.spaces_bucket}/{key}"

@@ -64,10 +64,14 @@ class PostmarkEmailSender:
             "Accept": "application/json",
             "Content-Type": "application/json",
         }
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(
                 "https://api.postmarkapp.com/email",
                 json=payload,
                 headers=headers,
             )
-        return self._parse_response(resp.status_code, resp.json())
+        try:
+            data = resp.json()
+        except Exception:
+            data = {}
+        return self._parse_response(resp.status_code, data)

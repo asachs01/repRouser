@@ -66,7 +66,7 @@ class TwilioVoicemailDeliverer:
     async def deliver(self, to_number: str, audio_url: str, intro_text: str) -> CallResult:
         twiml = self._build_twiml(audio_url, intro_text)
         url = f"https://api.twilio.com/2010-04-01/Accounts/{self._account_sid}/Calls.json"
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(timeout=10.0) as client:
             resp = await client.post(
                 url,
                 auth=(self._account_sid, self._auth_token),
@@ -77,7 +77,10 @@ class TwilioVoicemailDeliverer:
                     "MachineDetection": "DetectMessageEnd",
                 },
             )
-        data = resp.json()
+        try:
+            data = resp.json()
+        except Exception:
+            data = {}
         if resp.is_success:
             return CallResult(
                 connected=True,

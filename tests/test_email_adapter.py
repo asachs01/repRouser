@@ -44,3 +44,10 @@ def test_parse_response_failure(sender):
     assert result.accepted is False
     assert result.provider_message_id is None
     assert result.error == "Invalid token"
+
+
+def test_parse_response_non_json_body(sender):
+    """Non-JSON response (e.g. 5xx HTML) degrades to accepted=False."""
+    result = sender._parse_response(status_code=502, data={})
+    assert result.accepted is False
+    assert result.provider_message_id is None
