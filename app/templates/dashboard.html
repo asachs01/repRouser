@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — repRouser{% endblock %}
+
+{% block content %}
+<h1>Your Messages</h1>
+
+{% if message_summaries %}
+  <ul style="list-style:none;padding:0;">
+    {% for item in message_summaries %}
+    {% set msg = item.message %}
+    {% set counts = item.counts %}
+    <li style="border:1px solid #ccc;border-radius:4px;padding:1rem;margin-bottom:1rem;">
+      <a href="/messages/{{ msg.id }}" style="font-weight:600;font-size:1.05rem;">{{ msg.subject }}</a>
+      <div style="color:#555;font-size:0.875rem;margin-top:0.25rem;">
+        {{ msg.created_at.strftime('%B %d, %Y') }}
+      </div>
+      <div style="margin-top:0.5rem;font-size:0.875rem;">
+        {% for status, count in counts.items() %}
+          <span style="display:inline-block;background:#eee;border-radius:3px;padding:0.15rem 0.4rem;margin-right:0.3rem;">
+            {{ count }} {{ status }}
+          </span>
+        {% endfor %}
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+{% else %}
+  <p class="info">You haven't sent any messages yet.</p>
+  <p><a href="/compose">Compose your first message</a></p>
+{% endif %}
+{% endblock %}

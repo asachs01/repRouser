@@ -1,0 +1,59 @@
+{# Partial: per-draft status rows. Used by message_detail.html (include) and the /status fragment route. #}
+<div id="draft-statuses">
+  {% for item in draft_details %}
+  {% set draft = item.draft %}
+  {% set official = item.official %}
+  {% set status = item.status %}
+  <div style="border:1px solid #ddd;border-radius:4px;padding:1rem;margin-bottom:1rem;">
+    <div style="font-weight:600;">
+      {{ official.full_name if official else 'Unknown Official' }}
+      {% if item.role %}
+        <span style="font-weight:normal;color:#555;"> — {{ item.role }}</span>
+      {% endif %}
+    </div>
+    <div style="margin-top:0.25rem;font-size:0.875rem;color:#555;">
+      Channel: {{ draft.channel }}
+    </div>
+
+    {% if status == 'delivered' %}
+      <div style="margin-top:0.5rem;">
+        <span style="color:#060;font-weight:600;">&#10003; Delivered</span>
+      </div>
+
+    {% elif status == 'failed' %}
+      <div style="margin-top:0.5rem;">
+        <span style="color:#c00;font-weight:600;">&#10007; Delivery failed</span>
+        {% if item.error %}
+          <p style="color:#c00;font-size:0.875rem;margin-top:0.25rem;">{{ item.error }}</p>
+        {% endif %}
+        <p style="font-size:0.875rem;color:#555;margin-top:0.25rem;">
+          This delivery will not be retried automatically.
+        </p>
+      </div>
+
+    {% elif status == 'assisted_pending' %}
+      <div style="margin-top:0.5rem;">
+        <p style="font-weight:600;">Manual submission needed</p>
+        <p style="font-size:0.875rem;">Copy the text below and submit it via the official's webform.</p>
+        <pre style="background:#f5f5f5;padding:0.75rem;border-radius:4px;white-space:pre-wrap;word-break:break-word;font-size:0.875rem;">{{ draft.final_body or draft.generated_body }}</pre>
+        {% if official and official.webform_url %}
+          <a href="{{ official.webform_url }}" target="_blank" rel="noopener noreferrer"
+             style="display:inline-block;margin-top:0.5rem;padding:0.4rem 1rem;background:#333;color:#fff;border-radius:4px;text-decoration:none;">
+            Open webform
+          </a>
+        {% endif %}
+      </div>
+
+    {% elif status in ('queued', 'sending') %}
+      <div style="margin-top:0.5rem;" class="delivering-indicator">
+        <span style="color:#666;">&#8987; Delivering&hellip;</span>
+      </div>
+
+    {% else %}
+      <div style="margin-top:0.5rem;">
+        <span style="color:#555;">Status: {{ status }}</span>
+      </div>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
