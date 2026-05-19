@@ -1,0 +1,184 @@
+###############################################################################
+# repRouser — DigitalOcean App Platform spec
+#
+# Assumptions:
+#   - Source is a GitHub repo connected to DO App Platform.
+#   - The Python buildpack detects pyproject.toml and installs the package.
+#   - DATABASE_URL and REDIS_URL are injected automatically from the managed
+#     components via DO's ${db.DATABASE_URL} / ${redis.REDIS_URL} syntax.
+#   - All other secrets are stored as App-level env var secrets.
+###############################################################################
+
+name: reprouser
+
+region: nyc
+
+services:
+  - name: web
+    github:
+      repo: your-org/reprouser        # replace with your repo
+      branch: main
+      deploy_on_push: true
+    build_command: pip install -e .
+    run_command: uvicorn app.main:app --host 0.0.0.0 --port 8080
+    http_port: 8080
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    health_check:
+      http_path: /health
+    envs:
+      - key: DATABASE_URL
+        value: ${reprouser-db.DATABASE_URL}
+        scope: RUN_TIME
+      - key: REDIS_URL
+        value: ${reprouser-redis.REDIS_URL}
+        scope: RUN_TIME
+      - key: SESSION_SECRET
+        value: ""          # fill in DO dashboard or use DO secret store
+        type: SECRET
+        scope: RUN_TIME
+      - key: BASE_URL
+        value: "https://reprouser.app"
+        scope: RUN_TIME
+      - key: ANTHROPIC_API_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: POSTMARK_TOKEN
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: POSTMARK_FROM_EMAIL
+        value: "no-reply@reprouser.app"
+        scope: RUN_TIME
+      - key: TWILIO_ACCOUNT_SID
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: TWILIO_AUTH_TOKEN
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: TWILIO_FROM_NUMBER
+        value: ""
+        scope: RUN_TIME
+      - key: TURNSTILE_SECRET
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: TURNSTILE_SITE_KEY
+        value: ""
+        scope: RUN_TIME
+      - key: OPENSTATES_API_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: SPACES_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: SPACES_SECRET
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: SPACES_BUCKET
+        value: "reprouser-audio"
+        scope: RUN_TIME
+      - key: SPACES_REGION
+        value: "nyc3"
+        scope: RUN_TIME
+      - key: SPACES_ENDPOINT
+        value: "https://nyc3.digitaloceanspaces.com"
+        scope: RUN_TIME
+      - key: DAILY_SEND_CAP
+        value: "20"
+        scope: RUN_TIME
+      - key: USE_FAKE_ADAPTERS
+        value: "false"
+        scope: RUN_TIME
+
+  - name: worker
+    github:
+      repo: your-org/reprouser        # replace with your repo
+      branch: main
+      deploy_on_push: true
+    build_command: pip install -e .
+    run_command: arq app.worker.WorkerSettings
+    instance_count: 1
+    instance_size_slug: basic-xxs
+    envs:
+      - key: DATABASE_URL
+        value: ${reprouser-db.DATABASE_URL}
+        scope: RUN_TIME
+      - key: REDIS_URL
+        value: ${reprouser-redis.REDIS_URL}
+        scope: RUN_TIME
+      - key: SESSION_SECRET
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: BASE_URL
+        value: "https://reprouser.app"
+        scope: RUN_TIME
+      - key: ANTHROPIC_API_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: POSTMARK_TOKEN
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: POSTMARK_FROM_EMAIL
+        value: "no-reply@reprouser.app"
+        scope: RUN_TIME
+      - key: TWILIO_ACCOUNT_SID
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: TWILIO_AUTH_TOKEN
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: TWILIO_FROM_NUMBER
+        value: ""
+        scope: RUN_TIME
+      - key: OPENSTATES_API_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: SPACES_KEY
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: SPACES_SECRET
+        value: ""
+        type: SECRET
+        scope: RUN_TIME
+      - key: SPACES_BUCKET
+        value: "reprouser-audio"
+        scope: RUN_TIME
+      - key: SPACES_REGION
+        value: "nyc3"
+        scope: RUN_TIME
+      - key: SPACES_ENDPOINT
+        value: "https://nyc3.digitaloceanspaces.com"
+        scope: RUN_TIME
+      - key: DAILY_SEND_CAP
+        value: "20"
+        scope: RUN_TIME
+      - key: USE_FAKE_ADAPTERS
+        value: "false"
+        scope: RUN_TIME
+
+databases:
+  - name: reprouser-db
+    engine: PG
+    version: "16"
+    size: db-s-dev-database          # smallest dev tier
+    num_nodes: 1
+
+  - name: reprouser-redis
+    engine: REDIS
+    version: "7"
+    size: db-s-dev-database
+    num_nodes: 1
