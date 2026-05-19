@@ -101,4 +101,6 @@ class AnthropicDrafter:
             system=system_blocks,
             messages=messages,
         )
+        if not response.content or not hasattr(response.content[0], "text"):
+            raise ValueError("Claude response contained no text content")
         return response.content[0].text
