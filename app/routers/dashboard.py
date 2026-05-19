@@ -129,6 +129,7 @@ async def message_detail(
         "message_detail.html",
         {
             "message": message,
+            "message_id": str(message.id),
             "draft_details": draft_details,
             "in_progress": in_progress,
         },
@@ -146,8 +147,15 @@ async def message_status_fragment(
     message = await _get_message_or_404(session, message_id, user)
     draft_details = await _load_draft_details(session, message)
 
+    in_progress = any(d["status"] in ("queued", "sending") for d in draft_details)
+
     return templates.TemplateResponse(
         request,
         "message_status.html",
-        {"message": message, "draft_details": draft_details},
+        {
+            "message": message,
+            "message_id": str(message.id),
+            "draft_details": draft_details,
+            "in_progress": in_progress,
+        },
     )

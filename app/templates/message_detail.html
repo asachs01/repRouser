@@ -13,14 +13,5 @@
 
 <h2 style="margin-top:1.5rem;">Delivery status</h2>
 
-<div
-  {% if in_progress %}
-  hx-get="/messages/{{ message.id }}/status"
-  hx-trigger="every 10s"
-  hx-target="#draft-statuses"
-  hx-swap="outerHTML"
-  {% endif %}
->
-  {% include "message_status.html" %}
-</div>
+{% include "message_status.html" %}
 {% endblock %}

@@ -1,5 +1,11 @@
 {# Partial: per-draft status rows. Used by message_detail.html (include) and the /status fragment route. #}
-<div id="draft-statuses">
+<div id="draft-statuses"
+  hx-swap="outerHTML"
+  {% if in_progress %}
+  hx-get="/messages/{{ message_id }}/status"
+  hx-trigger="every 10s"
+  {% endif %}
+>
   {% for item in draft_details %}
   {% set draft = item.draft %}
   {% set official = item.official %}

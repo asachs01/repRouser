@@ -288,3 +288,69 @@ async def test_message_status_fragment(client, db_session):
     # Must NOT contain full page chrome (nav, doctype, etc.)
     assert "<nav" not in text
     assert "<!DOCTYPE" not in text
+
+
+@pytest.mark.asyncio
+async def test_message_status_fragment_404_for_other_user(client, db_session):
+    """User B cannot view User A's status fragment — returns 404."""
+    user_a = await _create_confirmed_user(db_session, "usera_status@example.com")
+    await _create_confirmed_user(
+        db_session, "userb_status@example.com", full_name="User B Status"
+    )
+
+    msg = _make_message(db_session, user_a, subject="User A's private message for status")
+    await db_session.commit()
+
+    # Log in as user B
+    _login(client, "userb_status@example.com", "password123")
+
+    resp = client.get(f"/messages/{msg.id}/status")
+    assert resp.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_status_fragment_no_hx_trigger_when_all_terminal(client, db_session):
+    """When all drafts are terminal, the status fragment must NOT contain hx-trigger (polling stops)."""
+    user = await _create_confirmed_user(db_session, "terminal@example.com")
+    _login(client, "terminal@example.com", "password123")
+
+    official = _make_official(db_session, full_name="Sen. Terminal")
+    await db_session.flush()
+
+    msg = _make_message(db_session, user, subject="Terminal Test")
+    await db_session.flush()
+
+    draft = _make_draft(db_session, msg, official)
+    await db_session.flush()
+
+    _make_attempt(db_session, draft, status="delivered")
+    await db_session.commit()
+
+    resp = client.get(f"/messages/{msg.id}/status")
+    assert resp.status_code == 200
+    # No hx-trigger means polling is disabled
+    assert "hx-trigger" not in resp.text
+
+
+@pytest.mark.asyncio
+async def test_status_fragment_has_hx_trigger_when_in_progress(client, db_session):
+    """When a draft is in progress (queued/sending), the status fragment MUST contain hx-trigger (keeps polling)."""
+    user = await _create_confirmed_user(db_session, "inprogress@example.com")
+    _login(client, "inprogress@example.com", "password123")
+
+    official = _make_official(db_session, full_name="Sen. InProgress")
+    await db_session.flush()
+
+    msg = _make_message(db_session, user, subject="InProgress Test")
+    await db_session.flush()
+
+    draft = _make_draft(db_session, msg, official)
+    await db_session.flush()
+
+    # No delivery attempt => status is "queued" (in-progress)
+    await db_session.commit()
+
+    resp = client.get(f"/messages/{msg.id}/status")
+    assert resp.status_code == 200
+    assert "hx-trigger" in resp.text
+    assert "every 10s" in resp.text
