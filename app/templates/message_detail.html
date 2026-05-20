@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}{{ message.subject }} — repRouser{% endblock %}
+
+{% block content %}
+<p><a href="/">&larr; Back to dashboard</a></p>
+
+<h1>{{ message.subject }}</h1>
+<p style="color:#555;font-size:0.875rem;">Sent {{ message.created_at.strftime('%B %d, %Y') }}</p>
+
+<h2 style="margin-top:1.5rem;">Your issue</h2>
+<p style="white-space:pre-wrap;">{{ message.body_user_input }}</p>
+
+<h2 style="margin-top:1.5rem;">Delivery status</h2>
+
+{% include "message_status.html" %}
+{% endblock %}

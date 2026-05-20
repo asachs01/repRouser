@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Your Address — repRouser{% endblock %}
+
+{% block content %}
+<h1>Enter Your Address</h1>
+<p>We use your address to find your elected representatives.</p>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+{% if candidates %}
+<div class="error">
+  <p>We couldn't pin down that address. Did you mean one of these?</p>
+  <ul>
+    {% for candidate in candidates %}
+    <li>{{ candidate }}</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<form method="post" action="/address">
+  <label for="street">Street Address</label>
+  <input type="text" id="street" name="street" required
+         value="{{ address.street if address else '' }}">
+
+  <label for="city">City</label>
+  <input type="text" id="city" name="city" required
+         value="{{ address.city if address else '' }}">
+
+  <label for="state">State (2-letter abbreviation)</label>
+  <input type="text" id="state" name="state" required maxlength="2"
+         value="{{ address.state if address else '' }}">
+
+  <label for="zip">ZIP Code</label>
+  <input type="text" id="zip" name="zip" required
+         value="{{ address.zip if address else '' }}">
+
+  <button type="submit">Find My Representatives</button>
+</form>
+{% endblock %}

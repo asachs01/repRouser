@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Compose Message — repRouser{% endblock %}
+
+{% block content %}
+<h1>Contact Your Representatives</h1>
+
+{% if error %}
+<p class="error">{{ error }}</p>
+{% endif %}
+
+<form method="post" action="/compose">
+  <label for="subject">Subject</label>
+  <input type="text" id="subject" name="subject" value="{{ subject or '' }}" required>
+
+  <label for="issue">Your Issue or Concern</label>
+  <textarea id="issue" name="issue" rows="5" required style="width:100%;box-sizing:border-box;padding:0.4rem;margin-top:0.25rem;">{{ issue or '' }}</textarea>
+
+  <fieldset style="margin-top:1rem;border:1px solid #ccc;padding:1rem;">
+    <legend><strong>Select Officials to Contact</strong></legend>
+    {% if officials %}
+      {% for official in officials %}
+      <div style="margin-bottom:0.75rem;">
+        <label style="font-weight:normal;display:flex;align-items:flex-start;gap:0.5rem;">
+          <input
+            type="checkbox"
+            name="official_ids"
+            value="{{ official.id }}"
+            {% if preselected_id and official.id | string == preselected_id %}checked{% endif %}
+            style="margin-top:0.2rem;"
+          >
+          <span>
+            <strong>{{ official.full_name }}</strong>
+            ({{ official.level | replace('_', ' ') | title }}
+            {% if official.party %} · {{ official.party }}{% endif %})
+            <br>
+            <small>
+              Channels:
+              {% if official.email or official.webform_url %}email{% endif %}
+              {% if (official.email or official.webform_url) and official.phone %} · {% endif %}
+              {% if official.phone %}voicemail{% endif %}
+            </small>
+          </span>
+        </label>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p>No officials found. <a href="/address">Update your address</a> to find your representatives.</p>
+    {% endif %}
+  </fieldset>
+
+  <button type="submit" {% if not officials %}disabled{% endif %}>Generate Drafts</button>
+</form>
+{% endblock %}

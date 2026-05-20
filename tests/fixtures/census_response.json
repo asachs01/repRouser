@@ -1,0 +1,467 @@
+{
+  "result": {
+    "input": {
+      "address": {
+        "zip": "08901",
+        "city": "New Brunswick",
+        "street": "149 Church St",
+        "state": "NJ"
+      },
+      "vintage": {
+        "isDefault": true,
+        "id": "4",
+        "vintageName": "Current_Current",
+        "vintageDescription": "Current Vintage - Current Benchmark"
+      },
+      "benchmark": {
+        "isDefault": true,
+        "benchmarkDescription": "Public Address Ranges - Current Benchmark",
+        "id": "4",
+        "benchmarkName": "Public_AR_Current"
+      }
+    },
+    "addressMatches": [
+      {
+        "tigerLine": {
+          "side": "R",
+          "tigerLineId": "60263972"
+        },
+        "geographies": {
+          "2020 Census Public Use Microdata Areas": [
+            {
+              "GEOID": "3400906",
+              "CENTLAT": "+40.4653264",
+              "AREAWATER": "3347409",
+              "BASENAME": "Middlesex County (Central)--New Brunswick & Highland Park",
+              "STATE": "34",
+              "OID": "217704486364259",
+              "LSADC": "P0",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.4655805",
+              "NAME": "Middlesex County (Central)--New Brunswick & Highland Park PUMA",
+              "OBJECTID": 2124,
+              "CENTLON": "-074.4241335",
+              "AREALAND": "80405568",
+              "INTPTLON": "-074.4228754",
+              "MTFCC": "G6120",
+              "PUMA": "00906"
+            }
+          ],
+          "2020 Census ZIP Code Tabulation Areas": [
+            {
+              "GEOID": "08901",
+              "CENTLAT": "+40.4842871",
+              "AREAWATER": "1553556",
+              "BASENAME": "08901",
+              "OID": "221704257716449",
+              "ZCTA5": "08901",
+              "LSADC": "Z5",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.4836381",
+              "NAME": "ZCTA5 08901",
+              "OBJECTID": 16607,
+              "CENTLON": "-074.4427776",
+              "AREALAND": "16230633",
+              "INTPTLON": "-074.4424597",
+              "MTFCC": "G6350",
+              "ZCTA5CC": "B5"
+            }
+          ],
+          "Urban Areas": [
+            {
+              "GEOID": "63217",
+              "CENTLAT": "+40.7122566",
+              "AREAWATER": "548347951",
+              "BASENAME": "New York--Jersey City--Newark, NY--NJ",
+              "OID": "27021287355931",
+              "UA": "63217",
+              "LSADC": "67",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.7121519",
+              "NAME": "New York--Jersey City--Newark, NY--NJ Urban Area",
+              "OBJECTID": 1743,
+              "CENTLON": "-073.9495548",
+              "AREALAND": "8412424550",
+              "INTPTLON": "-073.9501839",
+              "MTFCC": "G3500"
+            }
+          ],
+          "Incorporated Places": [
+            {
+              "DISP_CLR": 3,
+              "NECTAPCI": "N",
+              "GEOID": "3451210",
+              "CENTLAT": "+40.4870536",
+              "AREAWATER": "1348696",
+              "BASENAME": "New Brunswick",
+              "STATE": "34",
+              "OID": "27890423839322",
+              "LSADC": "25",
+              "PLACE": "51210",
+              "FUNCSTAT": "A",
+              "INTPTLAT": "+40.4866775",
+              "NAME": "New Brunswick city",
+              "OBJECTID": 25484,
+              "PLACECC": "C5",
+              "CENTLON": "-074.4450747",
+              "CBSAPCI": "Y",
+              "AREALAND": "13552816",
+              "INTPTLON": "-074.4444144",
+              "PLACENS": "00885318",
+              "MTFCC": "G4110"
+            }
+          ],
+          "Counties": [
+            {
+              "GEOID": "34023",
+              "CENTLAT": "+40.4399826",
+              "AREAWATER": "35126558",
+              "STATE": "34",
+              "BASENAME": "Middlesex",
+              "OID": "27590423714411",
+              "LSADC": "06",
+              "FUNCSTAT": "A",
+              "INTPTLAT": "+40.4396214",
+              "NAME": "Middlesex County",
+              "OBJECTID": 2803,
+              "CENTLON": "-074.4089718",
+              "COUNTYCC": "H1",
+              "COUNTYNS": "00882230",
+              "AREALAND": "801117799",
+              "INTPTLON": "-074.4074303",
+              "MTFCC": "G4020",
+              "COUNTY": "023"
+            }
+          ],
+          "Unified School Districts": [
+            {
+              "LOGRADE": "KG",
+              "GEOID": "3411220",
+              "CENTLAT": "+40.4870536",
+              "AREAWATER": "1348696",
+              "STATE": "34",
+              "BASENAME": "New Brunswick City School District",
+              "OID": "28490424035546",
+              "SDTYP": "",
+              "LSADC": "00",
+              "FUNCSTAT": "E",
+              "INTPTLAT": "+40.4866775",
+              "SDUNI": "11220",
+              "NAME": "New Brunswick City School District",
+              "OBJECTID": 8762,
+              "CENTLON": "-074.4450747",
+              "HIGRADE": "12",
+              "AREALAND": "13552816",
+              "INTPTLON": "-074.4444144",
+              "MTFCC": "G5420"
+            }
+          ],
+          "2024 State Legislative Districts - Upper": [
+            {
+              "GEOID": "34017",
+              "CENTLAT": "+40.4895010",
+              "AREAWATER": "4570754",
+              "STATE": "34",
+              "BASENAME": "17",
+              "OID": "2129035951822484",
+              "SLDU": "017",
+              "LSADC": "LU",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+40.4889545",
+              "NAME": "State Senate District 17",
+              "OBJECTID": 1003,
+              "CENTLON": "-074.5139611",
+              "LSY": "2024",
+              "AREALAND": "214634919",
+              "INTPTLON": "-074.5116918",
+              "MTFCC": "G5210",
+              "LDTYP": "O"
+            }
+          ],
+          "2024 State Legislative Districts - Lower": [
+            {
+              "GEOID": "34017",
+              "CENTLAT": "+40.4895010",
+              "SLDL": "017",
+              "AREAWATER": "4570754",
+              "STATE": "34",
+              "BASENAME": "17",
+              "OID": "2139035951822512",
+              "LSADC": "L3",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+40.4889545",
+              "NAME": "Assembly District 17",
+              "OBJECTID": 3917,
+              "CENTLON": "-074.5139611",
+              "LSY": "2024",
+              "AREALAND": "214634919",
+              "INTPTLON": "-074.5116918",
+              "MTFCC": "G5220",
+              "LDTYP": "O"
+            }
+          ],
+          "2020 Census Blocks": [
+            {
+              "SUFFIX": "",
+              "GEOID": "340230093002003",
+              "CENTLAT": "+40.4962252",
+              "BLOCK": "2003",
+              "AREAWATER": "0",
+              "STATE": "34",
+              "BASENAME": "2003",
+              "OID": "210701004682387",
+              "LSADC": "BK",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.4962252",
+              "NAME": "Block 2003",
+              "OBJECTID": 712828,
+              "TRACT": "009300",
+              "CENTLON": "-074.4447927",
+              "BLKGRP": "2",
+              "AREALAND": "9427",
+              "INTPTLON": "-074.4447927",
+              "MTFCC": "G5040",
+              "LWBLKTYP": "L",
+              "UR": "U",
+              "COUNTY": "023"
+            }
+          ],
+          "119th Congressional Districts": [
+            {
+              "GEOID": "3406",
+              "CENTLAT": "+40.4163729",
+              "CDSESSN": "119",
+              "AREAWATER": "503048466",
+              "BASENAME": "6",
+              "STATE": "34",
+              "OID": "2119035951823611",
+              "LSADC": "C2",
+              "FUNCSTAT": "N",
+              "INTPTLAT": "+40.4846022",
+              "NAME": "Congressional District 6",
+              "OBJECTID": 426,
+              "CENTLON": "-074.1302584",
+              "CD119": "06",
+              "AREALAND": "496857141",
+              "INTPTLON": "-074.3624449",
+              "MTFCC": "G5200"
+            }
+          ],
+          "Metropolitan Divisions": [
+            {
+              "POP100": "",
+              "GEOID": "3562029484",
+              "CENTLAT": "+40.1725624",
+              "AREAWATER": "1285627048",
+              "BASENAME": "Lakewood-New Brunswick, NJ",
+              "OID": "2639034687908169",
+              "LSADC": "M3",
+              "METDIV": "29484",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.1756981",
+              "NAME": "Lakewood-New Brunswick, NJ Metro Division",
+              "CSA": "408",
+              "OBJECTID": 26,
+              "CENTLON": "-074.2964646",
+              "CBSA": "35620",
+              "AREALAND": "4422873501",
+              "INTPTLON": "-074.2974561",
+              "HU100": "",
+              "MTFCC": "G3120"
+            }
+          ],
+          "States": [
+            {
+              "STATENS": "01779795",
+              "GEOID": "34",
+              "CENTLAT": "+40.1048602",
+              "AREAWATER": "3533159776",
+              "STATE": "34",
+              "BASENAME": "New Jersey",
+              "STUSAB": "NJ",
+              "OID": "27490286138606",
+              "LSADC": "00",
+              "FUNCSTAT": "A",
+              "INTPTLAT": "+40.1072744",
+              "DIVISION": "2",
+              "NAME": "New Jersey",
+              "REGION": "1",
+              "OBJECTID": 3,
+              "CENTLON": "-074.6583832",
+              "AREALAND": "19049444606",
+              "INTPTLON": "-074.6652012",
+              "MTFCC": "G4000"
+            }
+          ],
+          "Census Block Groups": [
+            {
+              "GEOID": "340230093002",
+              "CENTLAT": "+40.4945561",
+              "AREAWATER": "0",
+              "STATE": "34",
+              "BASENAME": "2",
+              "OID": "208903716657314",
+              "LSADC": "BG",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.4945561",
+              "NAME": "Block Group 2",
+              "OBJECTID": 36316,
+              "TRACT": "009300",
+              "CENTLON": "-074.4460105",
+              "BLKGRP": "2",
+              "AREALAND": "194697",
+              "INTPTLON": "-074.4460105",
+              "MTFCC": "G5030",
+              "COUNTY": "023"
+            }
+          ],
+          "Combined Statistical Areas": [
+            {
+              "POP100": "",
+              "GEOID": "408",
+              "CENTLAT": "+41.0491309",
+              "AREAWATER": "7424859285",
+              "BASENAME": "New York-Newark, NY-NJ-CT-PA",
+              "OID": "2619034687908093",
+              "LSADC": "M0",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+41.0492719",
+              "NAME": "New York-Newark, NY-NJ-CT-PA CSA",
+              "OBJECTID": 38,
+              "CSA": "408",
+              "CENTLON": "-073.9734379",
+              "INTPTLON": "-073.9729499",
+              "AREALAND": "29218869089",
+              "HU100": "",
+              "MTFCC": "G3100"
+            }
+          ],
+          "County Subdivisions": [
+            {
+              "COUSUB": "51210",
+              "GEOID": "3402351210",
+              "CENTLAT": "+40.4870536",
+              "AREAWATER": "1348696",
+              "STATE": "34",
+              "BASENAME": "New Brunswick",
+              "OID": "27690423774440",
+              "LSADC": "25",
+              "FUNCSTAT": "F",
+              "INTPTLAT": "+40.4866775",
+              "NAME": "New Brunswick city",
+              "OBJECTID": 34262,
+              "CENTLON": "-074.4450747",
+              "COUSUBCC": "C5",
+              "AREALAND": "13552816",
+              "INTPTLON": "-074.4444144",
+              "MTFCC": "G4040",
+              "COUSUBNS": "00885318",
+              "COUNTY": "023"
+            }
+          ],
+          "Census Divisions": [
+            {
+              "GEOID": "2",
+              "CENTLAT": "+41.8513398",
+              "AREAWATER": "26186772236",
+              "BASENAME": "Middle Atlantic",
+              "OID": "2739020719811",
+              "LSADC": "69",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+41.8451925",
+              "DIVISION": "2",
+              "REGION": "1",
+              "NAME": "Middle Atlantic Division",
+              "OBJECTID": 7,
+              "CENTLON": "-076.4757049",
+              "AREALAND": "256980832971",
+              "INTPTLON": "-076.4760328",
+              "MTFCC": "G1200"
+            }
+          ],
+          "Census Regions": [
+            {
+              "GEOID": "1",
+              "CENTLAT": "+42.7754036",
+              "AREAWATER": "50257897402",
+              "BASENAME": "Northeast",
+              "OID": "2729020719824",
+              "LSADC": "68",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+42.7778249",
+              "REGION": "1",
+              "NAME": "Northeast Region",
+              "OBJECTID": 3,
+              "CENTLON": "-074.2183092",
+              "AREALAND": "419357105510",
+              "INTPTLON": "-074.2123732",
+              "MTFCC": "G1100"
+            }
+          ],
+          "Metropolitan Statistical Areas": [
+            {
+              "POP100": "",
+              "GEOID": "35620",
+              "CENTLAT": "+40.7366081",
+              "AREAWATER": "6489690169",
+              "BASENAME": "New York-Newark-Jersey City, NY-NJ",
+              "OID": "2629034687907641",
+              "LSADC": "M1",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.7354255",
+              "NAME": "New York-Newark-Jersey City, NY-NJ Metro Area",
+              "CSA": "408",
+              "OBJECTID": 826,
+              "CENTLON": "-073.8071713",
+              "CBSA": "35620",
+              "AREALAND": "15901724412",
+              "INTPTLON": "-073.8077300",
+              "HU100": "",
+              "MTFCC": "G3110"
+            }
+          ],
+          "Census Tracts": [
+            {
+              "GEOID": "34023009300",
+              "CENTLAT": "+40.4934184",
+              "AREAWATER": "248230",
+              "STATE": "34",
+              "BASENAME": "93",
+              "OID": "207903716656616",
+              "LSADC": "CT",
+              "FUNCSTAT": "S",
+              "INTPTLAT": "+40.4933902",
+              "NAME": "Census Tract 93",
+              "OBJECTID": 27909,
+              "TRACT": "009300",
+              "CENTLON": "-074.4409036",
+              "AREALAND": "1013220",
+              "INTPTLON": "-074.4404156",
+              "MTFCC": "G5020",
+              "COUNTY": "023"
+            }
+          ]
+        },
+        "coordinates": {
+          "x": -74.444530714364,
+          "y": 40.495951516933
+        },
+        "addressComponents": {
+          "zip": "08901",
+          "streetName": "CHURCH",
+          "preType": "",
+          "city": "NEW BRUNSWICK",
+          "preDirection": "",
+          "suffixDirection": "",
+          "fromAddress": "123",
+          "state": "NJ",
+          "suffixType": "ST",
+          "toAddress": "199",
+          "suffixQualifier": "",
+          "preQualifier": ""
+        },
+        "matchedAddress": "149 CHURCH ST, NEW BRUNSWICK, NJ, 08901"
+      }
+    ]
+  }
+}
